@@ -60,7 +60,8 @@ const RESTO="Spice Garden";
 const UPI_ID="yourname@upi"; /* yahan restaurant owner ka asli UPI ID likho */
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const P=new URLSearchParams(location.search);
-const MODE=P.has("owner")?"owner":P.has("kitchen")?"kitchen":P.has("waiter")?"waiter":"customer";
+let MODE=P.has("staff")?"hub":P.has("owner")?"owner":P.has("kitchen")?"kitchen":P.has("waiter")?"waiter":"customer";
+let fromHub=false;
 const TBL=(P.get("table")||"1").replace(/[^0-9A-Za-z]/g,"").slice(0,4)||"1";
 const ST=["Naya","Ban raha hai","Ready","Serve ho gaya"];
 const NX=["Shuru karo","Ready karo","Serve kar diya ✔"];
@@ -146,7 +147,7 @@ let role=null,uname="",orders=[],seen=null,tmr=null;
 function loginUI(){
   clearInterval(tmr);
   const nm={kitchen:"Kitchen",waiter:"Waiter",owner:"Owner"}[MODE];
-  $("app").innerHTML=`<h1>${esc(RESTO)} · ${nm} login</h1><div class="card"><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="big" onclick="doLogin()">Login</button><div class="err" id="err"></div></div>`;
+  $("app").innerHTML=`<h1>${esc(RESTO)} · ${nm} login</h1><div class="card"><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="big" onclick="doLogin()">Login</button><div class="err" id="err"></div></div>${fromHub?`<button class="sw" onclick="hub()">← Wapas</button>`:""}`;
 }
 async function doLogin(){
   $("err").textContent="";
@@ -154,7 +155,14 @@ async function doLogin(){
   if(error){$("err").textContent="Email ya password galat hai";return}
   bootStaff();
 }
-async function logout(){clearInterval(tmr);await sb.auth.signOut();loginUI()}
+async function logout(){clearInterval(tmr);await sb.auth.signOut();if(fromHub)hub();else loginUI()}
+function hub(){
+  clearInterval(tmr);fromHub=true;MODE="hub";
+  const T=[["owner","📊","Owner","Poora hisaab, menu aur rate"],["waiter","🛎️","Waiter","Ready order serve karo"],["kitchen","👨‍🍳","Chef","Order banao aur ready karo"]];
+  $("app").innerHTML=`<h1>${esc(RESTO)} · Staff</h1><div class="sub">Apna section chuno aur login karo</div><div style="margin-top:14px">${T.map(([m,e,n,d])=>`<div class="card" onclick="pick('${m}')" style="display:flex;gap:14px;align-items:center;cursor:pointer"><div class="em">${e}</div><div class="grow"><div class="nm" style="font-size:18px">${n}</div><div class="sub">${d}</div></div><span style="font-size:22px;color:var(--mut)">›</span></div>`).join("")}</div>`;
+  $("bar").style.display="none";
+}
+function pick(m){MODE=m;fromHub=true;bootStaff()}
 async function bootStaff(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){loginUI();return}
@@ -238,11 +246,11 @@ async function addItem(){
 function cp(u){try{navigator.clipboard.writeText(u).then(()=>alert("Link copy ho gaya"),()=>prompt("Link copy karo:",u))}catch(e){prompt("Link copy karo:",u)}}
 function renderStaff(){
   const el=$("stf");if(!el)return;const b=location.origin+location.pathname;
-  const L=[["Kitchen (chef)","?kitchen"],["Waiter","?waiter"],["Customer QR (Table 5)","?table=5"]];
+  const L=[["Staff app (teeno ke liye)","?staff"],["Kitchen (chef)","?kitchen"],["Waiter","?waiter"],["Customer QR (Table 5)","?table=5"]];
   el.innerHTML=`<h2>Staff ke links</h2><div class="card"><div class="sub" style="margin-bottom:6px">Ye link WhatsApp par bhejo. Har banda apne login se sirf apna kaam dekhega.</div>${L.map(([n,q])=>`<div class="row" style="align-items:center"><span>${n}</span><button class="sw" onclick="cp('${b}${q}')">Link copy</button></div>`).join("")}</div>`;
 }
 
-if(MODE=="customer")startCustomer();else bootStaff();
+if(MODE=="customer")startCustomer();else if(MODE=="hub")hub();else bootStaff();
 </script>
 </body>
 </html>
