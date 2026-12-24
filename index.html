@@ -224,7 +224,7 @@ function renderOrd(){
 /* owner: menu management */
 function renderMenu(){
   const el=$("mg");if(!el)return;
-  el.innerHTML=`<h2>Menu aur rate</h2><div class="card">${menu.map(m=>`<div class="row" style="align-items:center"><span>${esc(m.emoji||"")} ${esc(m.name)} ₹<input type="number" min="1" value="${m.price}" onchange="setPrice(${m.id},this.value)" style="width:70px;padding:4px;margin:0;display:inline-block"></span><button class="sw ${m.available?"":"x"}" onclick="toggleAv(${m.id})">${m.available?"Available":"Khatam"}</button></div>`).join("")}</div><h2>Naya item jodo</h2><div class="card"><input id="ni" placeholder="Item ka naam"><input id="nc" placeholder="Category (jaise Main Course)" value="Main Course"><input id="np" type="number" min="1" placeholder="Rate (₹)"><div class="row" style="margin-top:8px;align-items:center"><label><input id="nv" type="checkbox" checked style="width:auto;margin:0 6px 0 0">Veg</label></div><button class="act" onclick="addItem()">Item jodo</button></div>`;
+  el.innerHTML=`<h2>Menu aur rate</h2><div class="card">${menu.map(m=>`<div class="row" style="align-items:center;flex-wrap:wrap"><span>${esc(m.emoji||"")} ${esc(m.name)} ₹<input type="number" min="1" value="${m.price}" onchange="setPrice(${m.id},this.value)" style="width:70px;padding:4px;margin:0;display:inline-block"></span><span style="white-space:nowrap"><button class="sw ${m.available?"":"x"}" onclick="toggleAv(${m.id})">${m.available?"Available":"Khatam"}</button> <button class="sw" onclick="delItem(${m.id})">🗑️ Hatao</button></span></div>`).join("")}</div><h2>Naya item jodo</h2><div class="card"><input id="ni" placeholder="Item ka naam"><input id="nc" placeholder="Category (jaise Main Course)" value="Main Course"><input id="np" type="number" min="1" placeholder="Rate (₹)"><div class="row" style="margin-top:8px;align-items:center"><label><input id="nv" type="checkbox" checked style="width:auto;margin:0 6px 0 0">Veg</label></div><button class="act" onclick="addItem()">Item jodo</button></div>`;
 }
 async function setPrice(id,v){
   const p=Math.round(+v);if(!(p>0)){alert("Sahi rate likho");return}
@@ -235,6 +235,13 @@ async function toggleAv(id){
   const m=menu.find(x=>x.id==id);
   const {error}=await sb.from("menu_items").update({available:!m.available}).eq("id",id);
   if(error)alert(error.message);await loadMenu();renderMenu();
+}
+async function delItem(id){
+  const m=menu.find(x=>x.id==id);if(!m)return;
+  if(!confirm('"'+m.name+'" menu se hamesha ke liye hatana hai?\n(Kuch der ke liye band karna ho to "Khatam" dabao.)'))return;
+  const {error}=await sb.from("menu_items").delete().eq("id",id);
+  if(error){alert(error.message);return}
+  await loadMenu();renderMenu();
 }
 async function addItem(){
   const n=$("ni").value.trim(),c=$("nc").value.trim(),p=Math.round(+$("np").value);
