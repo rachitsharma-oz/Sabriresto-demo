@@ -57,7 +57,7 @@ textarea{resize:none}
 const SB_URL="https://envdyekvvxnojlfuwocd.supabase.co";
 const SB_KEY="sb_publishable_k5lhfacQCm0hYP_560p17w_nR3s_gU0";
 const RESTO="Sabri Resto";
-const UPI_ID="yourname@upi"; /* yahan restaurant owner ka asli UPI ID likho */
+const UPI_ID=""; /* restaurant owner ka asli UPI ID yahan likho, jaise "naam@oksbi". Khali ho to UPI button nahi dikhega */
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const P=new URLSearchParams(location.search);
 let MODE=P.has("staff")?"hub":P.has("owner")?"owner":P.has("kitchen")?"kitchen":P.has("waiter")?"waiter":"customer";
@@ -119,7 +119,7 @@ function renderTrack(){
   if(info.paid)pay=`<div class="badge r" style="display:inline-block;margin-top:10px">Payment ho gaya ✔</div>`;
   else if(info.pay_mode=="cash")pay=`<div class="sub" style="margin-top:10px">Counter par ₹${info.total} cash dein. Staff confirm karega.</div>`;
   else if(info.pay_mode=="upi")pay=`<div class="sub" style="margin-top:10px">UPI payment confirm hone ka intezaar hai.</div><button class="act" onclick="payUPI('${upi}')">Dobara UPI kholo</button>`;
-  else pay=`<div style="margin-top:10px"><b>Bill: ₹${info.total}</b><button class="act" onclick="payUPI('${upi}')">UPI se pay karo (GPay / PhonePe / Paytm)</button><button class="sw" style="margin-top:8px;width:100%" onclick="payCash()">Counter par cash dunga</button></div>`;
+  else pay=`<div style="margin-top:10px"><b>Bill: ₹${info.total}</b>${UPI_ID?`<button class="act" onclick="payUPI('${upi}')">UPI se pay karo (GPay / PhonePe / Paytm)</button><div class="sub" style="margin-top:4px">Payment se pehle payee ka naam check kar lena.</div>`:""}<button class="sw" style="margin-top:8px;width:100%" onclick="payCash()">Counter par cash dunga</button></div>`;
   const done=info.status==3&&info.paid?`<button class="act" onclick="mine=null;saveMine();info=null;render()">Naya order karo</button>`:"";
   t.innerHTML=`<div class="card" style="margin-top:12px"><div class="row"><b>Aapka order #${mine.id}</b><span class="badge ${info.status==2?"r":""}">${ST[info.status]}</span></div><div class="steps">${ST.map((_,k)=>`<i class="${k<=info.status?"on":""}"></i>`).join("")}</div>${pay}${done}</div>`;
 }
